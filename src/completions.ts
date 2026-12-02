@@ -1,4 +1,3 @@
-import type { AutocompleteItem } from "@earendil-works/pi-tui";
 import { readdirSync, statSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { expandTilde, escapeRegex } from "./helpers.js";
@@ -77,7 +76,7 @@ function buildCompletionValue(name: string, searchDir: string, prefix: string): 
 export function getDirectoryCompletions(
   prefix: string,
   baseCwd: string,
-): AutocompleteItem[] | null {
+): { label: string; value: string }[] | null {
   const resolved = resolveSearchDir(prefix, baseCwd);
   if (!resolved) return null;
   const { searchDir, partialName } = resolved;
