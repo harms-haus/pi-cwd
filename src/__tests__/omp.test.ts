@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Mock } from "vitest";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync, realpathSync } from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, realpathSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
@@ -181,6 +181,19 @@ describe("OMP adapter", () => {
     await command.handler("", ctx);
     expect(ctx.ui.notify).toHaveBeenLastCalledWith(`Current working directory: ${ctx.cwd}`, "info");
     expect(call("bash", { command: "pwd" })).toBeUndefined();
+  });
+
+  it("clears routing and status when returning to a symlinked session directory", async () => {
+    const link = join(root, "session-link");
+    symlinkSync(cwd, link);
+    ctx.cwd = link;
+    handlers.session_start!({}, ctx);
+    await command.handler("child", ctx);
+    await command.handler(link, ctx);
+    expect(ctx.ui.setStatus).toHaveBeenLastCalledWith("cwd", undefined);
+    const input = { command: "pwd" };
+    expect(call("bash", input)).toBeUndefined();
+    expect(input).toEqual({ command: "pwd" });
   });
 
   it("updates array prompts and restores the latest valid branch on session transitions", async () => {

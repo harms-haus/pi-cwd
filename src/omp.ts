@@ -102,7 +102,7 @@ export default function (pi: ExtensionAPI): void {
   }
 
   function restore(ctx: ExtensionContext): void {
-    original = ctx.cwd;
+    original = realpathSync(ctx.cwd);
     cwd = original;
     const branch = ctx.sessionManager.getBranch();
     for (let i = branch.length - 1; i >= 0; i--) {
